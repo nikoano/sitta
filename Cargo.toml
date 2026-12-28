@@ -1,0 +1,52 @@
+[package]
+name = "sitta"
+version = "2.5.0"
+edition = "2024"
+description = "Приватный реестр контейнерных образов, пакетов и файлов"
+repository = "https://github.com/nikoano/sitta"
+
+[dependencies]
+anyhow = "1"
+argon2 = "0.5"
+axum = { version = "0.8", default-features = false, features = ["http1", "json", "tokio"] }
+base64 = "0.22"
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
+chrono-tz = "0.10"
+croner = { version = "5.1", features = ["chrono"] }
+clap = { version = "4", features = ["derive"] }
+crossterm = "0.29"
+futures-util = "0.3"
+hex = "0.4"
+hmac = "0.13"
+humantime = "2"
+jsonwebtoken = { version = "10.4", default-features = false, features = ["aws_lc_rs"] }
+lru = "0.18"
+md-5 = "0.11"
+multer = "3.1"
+nix = { version = "0.31", features = ["fs", "user"] }
+percent-encoding = "2"
+rand = "0.8"
+ratatui = { version = "0.30", default-features = false, features = ["crossterm_0_29"] }
+regex = "1"
+reqwest = { version = "0.13", default-features = false, features = ["rustls", "socks", "json"] }
+roxmltree = "0.21"
+rusqlite = { version = "0.44", features = ["bundled"] }
+scopeguard = "1.2"
+semver = "1"
+serde = { version = "1", features = ["derive"] }
+serde-saphyr = "3.1"
+serde_json = { version = "1", features = ["raw_value"] }
+sha1 = "0.11"
+sha2 = "0.11"
+tempfile = "3"
+tokio = { version = "1", features = ["fs", "io-util", "macros", "net", "process", "rt-multi-thread", "signal", "sync", "time"] }
+tokio-util = { version = "0.7", features = ["io", "rt"] }
+tracing = "0.1"
+tracing-subscriber = "0.3"
+unicode-width = "0.2"
+url = "2"
+uuid = { version = "1", features = ["v4"] }
+
+[profile.release]
+lto = "thin"
+strip = "symbols"

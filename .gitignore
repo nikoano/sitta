@@ -1,2 +1,9 @@
 .idea
 *.iml
+
+/target/
+/.env
+/config.yaml
+/config.yaml.bak
+/data/
+__pycache__/

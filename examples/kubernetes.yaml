@@ -1,0 +1,108 @@
+apiVersion: v1
+kind: Secret
+metadata:
+  name: sitta-passwords
+type: Opaque
+stringData:
+  SITTA_ADMIN_PASSWORD: "REPLACE_WITH_ADMIN_PASSWORD"
+  SITTA_READER_PASSWORD: "REPLACE_WITH_READER_PASSWORD"
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: sitta-data
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 20Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sitta
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels: {app: sitta}
+  template:
+    metadata:
+      labels: {app: sitta}
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        fsGroup: 65532
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: sitta-data
+      containers:
+        - name: sitta
+          image: ghcr.io/nikoano/sitta:latest
+          ports:
+            - {name: http, containerPort: 5000}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          envFrom:
+            - secretRef:
+                name: sitta-passwords
+          env:
+            - {name: SITTA_PUBLIC_URL, value: "https://registry.example.org"}
+            - {name: SITTA_GC_ENABLED, value: "true"}
+            - {name: SITTA_GC_SCHEDULE, value: "0 4 * * 0"}
+            - {name: SITTA_GC_TIMEZONE, value: "Europe/Moscow"}
+            - {name: SITTA_GC_GRACE_PERIOD, value: "24h"}
+          volumeMounts:
+            - {name: data, mountPath: /var/lib/sitta}
+          startupProbe:
+            exec:
+              command: ["/usr/local/bin/sitta", "health"]
+            periodSeconds: 2
+            timeoutSeconds: 2
+            failureThreshold: 60
+          livenessProbe:
+            exec:
+              command: ["/usr/local/bin/sitta", "health"]
+            periodSeconds: 15
+            timeoutSeconds: 5
+          readinessProbe:
+            exec:
+              command: ["/usr/local/bin/sitta", "ready"]
+            periodSeconds: 3
+            timeoutSeconds: 2
+            failureThreshold: 1
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: sitta
+spec:
+  selector: {app: sitta}
+  ports:
+    - {name: http, port: 5000, targetPort: http}
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: sitta
+spec:
+  entryPoints: [websecure]
+  routes:
+    - match: Host(`registry.example.org`) && (Path(`/auth`) || Path(`/v2`) || PathPrefix(`/v2/`))
+      kind: Rule
+      services:
+        - {name: sitta, port: 5000}
+  tls:
+    secretName: sitta-tls
