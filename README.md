@@ -1183,4 +1183,4 @@ sitta serve --config config.yaml
 
 ## Разработка
 
-[Сборка, тесты и выпуск](docs/development.md) · [Нагрузочные тесты](docs/benchmarks.md) · [История изменений](CHANGELOG.md) · [Проверка подписей](SECURITY.md)
+[Сборка, тесты и выпуск](docs/development.md) · [Нагрузочные тесты](docs/benchmarks.md) · [Проверка подписей](SECURITY.md)

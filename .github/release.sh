@@ -67,7 +67,7 @@ if [[ $state != published ]]; then
 		done
 	)
 	if [[ $state == new ]]; then
-		printf '[Изменения](https://github.com/%s/blob/%s/CHANGELOG.md)\n\n%s\n' "$GH_REPO" "$tag" "$marker" > "$tmp/notes"
+		printf 'Выпуск Sitta %s.\n\n%s\n' "$tag" "$marker" > "$tmp/notes"
 		gh release create "$tag" --verify-tag --draft --title "$tag" --notes-file "$tmp/notes"
 	fi
 	assets=("${files[@]}" SHA256SUMS)

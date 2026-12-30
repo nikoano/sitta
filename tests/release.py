@@ -43,6 +43,9 @@ elif tool == "gh" and args[0] == "api":
 		if (root / "dispatch-failure").exists():
 			sys.exit(1)
 		print("https://github.com/nikoano/sitta/actions/runs/123")
+elif tool == "gh" and args[:2] == ["release", "create"]:
+	notes = Path(args[args.index("--notes-file") + 1]).read_text()
+	assert notes == f"Выпуск Sitta {args[2]}.\n\n<!-- sitta {os.environ['GITHUB_SHA']} -->\n"
 elif tool == "gh" and args[:2] == ["release", "upload"]:
 	for asset in args[4:]:
 		assert Path(asset).is_file()
